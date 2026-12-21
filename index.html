@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Modified MA Tool</title>
-<meta name="claude:search" content="Modified MA Tool, a draft multi-color assessment page for analytical chemistry methods. One questionnaire gives AGSA green, BAGI blue, RAPI red, VIGI violet and IMOGI orange scores drawn as a letter M, a whiteness score drawn as a letter A, a SAMI sustainability wheel and a CaFRI carbon footprint. Saves several methods and compares them side by side.">
+<meta name="claude:search" content="Modified MA Tool, a beta multi-color assessment page for analytical chemistry methods. One questionnaire gives AGSA green, BAGI blue, RAPI red, VIGI violet and IMOGI orange scores drawn as a letter M, a whiteness score drawn as a letter A, a SAMI sustainability wheel and a CaFRI carbon footprint. Saves several methods and compares them side by side.">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17181c);--ink:light-dark(#17181c,#f1f1f3);--soft:light-dark(#5a5c66,#b1b3bd);--line:light-dark(#d5d6db,#3b3d46);--top:#17181c}
@@ -26,7 +26,7 @@ input[type=text],input[type=number]{border:2px solid var(--line);background:var(
 @media(max-width:480px){#board figure{padding:14px 8px}#board figcaption{font-size:15px}}
 </style>
 <header id="top" class="band"><div class="in">
-<div class="head"><div><h1>Modified MA Tool</h1><p style="margin:0">One questionnaire for five colors, whiteness, sustainability and carbon footprint. Draft version, not yet validated.</p></div>
+<div class="head"><div><h1>Modified MA Tool</h1><p style="margin:0">One questionnaire for five colors, whiteness, sustainability and carbon footprint. Version 2.0 beta. Validation on published methods is pending.</p></div>
 <div><label for="mname">Method name</label><input id="mname" type="text" maxlength="60" autocomplete="off"><div class="row"><button class="main" id="new">Start my method</button><button id="sample">Load example</button></div></div></div>
 <div id="board">
 <figure><figcaption>Letter M<span>Five colors, one tile per question</span></figcaption><div id="fM"></div></figure>
@@ -43,6 +43,7 @@ input[type=text],input[type=number]{border:2px solid var(--line);background:var(
 .q{border-top:1px solid var(--line);padding:18px 0;border-inline:0;border-bottom:0;margin:0}.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
 .opts label{position:relative;border:2px solid var(--line);border-radius:8px;padding:9px 11px;font-size:15px;line-height:1.35;cursor:pointer;display:flex;justify-content:space-between;gap:10px;min-height:44px}.opts input{position:absolute;opacity:0;min-height:0}.opts i{font-style:normal;font-weight:700;color:var(--soft);white-space:nowrap}
 .opts label:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}.opts label:has(:checked) i{color:inherit}.opts label:has(:focus-visible){outline:3px solid #f28a1c;outline-offset:2px}
+.q select,#auto select{font:inherit;font-size:15px;min-height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:4px 8px;max-width:100%}.q .sub{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px;color:var(--soft);margin:0 0 10px;max-width:none}.q .na{display:flex;gap:9px;align-items:center;min-height:44px;font-size:15px;margin-top:6px;cursor:pointer}.na input{min-height:0;width:20px;height:20px;accent-color:#f28a1c;flex:none}#auto li{margin-bottom:6px}
 .note{color:var(--soft);font-size:15px}#auto{padding-left:20px;margin:0 0 14px}#calc{border-top:1px solid var(--line);padding-top:18px}#calc .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0}#calc label{font-weight:700;font-size:15px}
 </style>
 <nav id="tabs" aria-label="Assessment sections"><div class="in"></div></nav>
@@ -65,11 +66,13 @@ input[type=text],input[type=number]{border:2px solid var(--line);background:var(
 
 <section class="band"><div class="in"><h2>Compare methods</h2><p class="note" id="cmpn">Finish a method and add it here to compare it with others. Saved methods stay in this browser only.</p><div class="scroll"><table id="cmp" hidden></table></div></div></section>
 <section class="band" style="border-top:1px solid var(--line)"><div class="in" id="lim"><h2>How the scores are made</h2><ul>
-<li>AGSA, CaFRI and SAMI use the points and formulas in their authors' own software. BAGI, RAPI and VIGI use the wording and points of the first MA Tool.</li>
-<li>IMOGI follows the scoring sheet published with its paper: ten criteria at 2, 1 or 0 points, divided by 20. That equals the 10, 5 and 0 points shown here. The wording is shortened.</li>
-<li>Six questions feed more than one tool, and are asked once: automation, analytes, throughput, waste, power and hazard pictograms.</li>
-<li>Power is asked as 0.1 to 1.5 kW. The AGSA software labels that level 1 to 1.5 kW, which leaves a gap.</li>
-<li>SAMI goals 8, 12 and 13 are filled from other scores. Goal 8 is defined with CACI for practicality; this page uses BAGI, and takes the lower of BAGI and RAPI.</li>
+<li>Every question and point value comes from the tool's own paper or software. The wording is shortened. Please cite the original tools too.</li>
+<li>RAPI limits for precision, trueness and recovery change with the analyte concentration, as in the authors' software. Two intermediate precision limits, at 1 ppm and at 10 ppb, are swapped in that software. This page puts them in rising order.</li>
+<li>BAGI scores 2 to 5 analytes from different chemical classes at 7.5, and from the same class at 5.</li>
+<li>IMOGI follows the scoring sheet published with its paper: ten criteria at 2, 1 or 0 points, divided by 20. That equals the 10, 5 and 0 points shown here.</li>
+<li>Five questions feed more than one tool and are asked once: automation, analytes, throughput, waste and hazard pictograms.</li>
+<li>AGSA asks for energy per sample, and CaFRI for total instrument power, so they are two questions. The AGSA software labels its middle level 1 to 1.5, and this page uses 0.1 to 1.5 to close the gap.</li>
+<li>SAMI goal 8 is filled from BAGI, goal 12 from AGSA and goal 13 from CaFRI. Weights from 1 to 4 work as in the SAMI software.</li>
 <li>VIGI and IMOGI both measure innovation, so they share one part of whiteness. SAMI and CaFRI stay outside it.</li></ul>
 <h3>Sources</h3><ul>
 <li><a href="https://www.sciencedirect.com/science/article/abs/pii/S0026265X25021290">MA Tool, 2025</a></li>
@@ -81,6 +84,13 @@ input[type=text],input[type=number]{border:2px solid var(--line);background:var(
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // Questions: id:[text,[options]]. Points live in the tools below, by option position. 'n' = not applicable (AGSA only).
 const NA='Not applicable',H=['High innovation','Moderate innovation','Conventional'];
+const N5=['','','','',''];
+// RAPI limits by concentration level, best score first, from the authors' software (r2 at 1 ppm and 10 ppb put in rising order).
+const LIM={r1:[[.5,1,1.5,2],[.7,1.4,2.1,2.8],[1,2,3,4],[1.425,2.85,4.275,5.7],[2,4,6,8],[2.825,5.65,8.475,11.3],[4,8,12,16],[5.65,11.3,16.95,22.6],[8,16,24,32],[11.325,22.65,33.975,45.3]],
+r2:[[1,1.5,2,2.5],[1.4,2.1,2.8,3.5],[2,3,4,5],[2.9,4.3,5.7,7.1],[4,6,8,10],[5.7,8.5,11.3,14.1],[8,12,16,20],[11.3,17,22.6,28.3],[16,24,32,40],[22.7,34,45.3,56.6]],
+r3:[[1.5,2,2.5,3],[2.1,2.8,3.5,4.2],[3,4,5,6],[4.3,5.7,7.1,8.6],[6,8,10,12],[8.5,11.3,14.1,17],[12,16,20,24],[17,22.6,28.3,33.9],[24,32,40,48],[34,45.3,56.6,68]],
+r4:[[1,2,3],[1,2,3],[2,3,5],[3,5,10],[5,10,20],[10,20,40],[10,20,40],[10,20,40],[20,40,60],[40,60,80]],r5:[0,0,1,2,3,4,4,4,5,6]};
+const REC=['99.5 to 100.5','99 to 101','98 to 102','97 to 103','95 to 105','90 to 107','80 to 110','60 to 115','40 to 120','20 to 130'];
 const Q={
 g1:['How much sample treatment is needed before analysis?',['None, direct analysis','Moderate, such as dilution or pH adjustment','Extensive, such as extraction or concentration',NA]],
 g2:['What sample size is needed?',['Less than 0.1 g','0.1 to 1 g','More than 1 g',NA]],
@@ -91,30 +101,28 @@ g6:['How miniaturized is the method?',['Fully miniaturized','Semi-miniaturized',
 g7:['Is derivatization needed?',['No','One step','Several steps',NA]],
 waste:['How much waste does one sample produce?',['Less than 10 mL or g','10 to 100 mL or g','100 mL to 1 L','More than 1 L']],
 g9:['How is waste managed in the method?',['Recycled or reused','Proper disposal','No disposal',NA]],
-an:['How many analytes are determined in one run?',['More than 15','6 to 15','4 to 5','2 to 3','1']],
-kw:['What is the electrical power of the instruments?',['Less than 0.1 kW','0.1 to 1.5 kW','More than 1.5 kW']],
+an:['How many analytes are determined in one run?',['More than 15','6 to 15','4 to 5','2 to 3','1']],cls:['Do the analytes belong to the same chemical class?',['Same class','Different classes']],
+en:['How much energy does one sample use?',['Less than 0.1 kWh','0.1 to 1.5 kWh','More than 1.5 kWh',NA]],
+kw:['What is the total electrical power of the instruments?',['Less than 0.1 kW','0.1 to 1.5 kW','More than 1.5 kW']],
 g12:['Where do the reagents come from?',['Fully renewable, natural','Mixed renewable and non-renewable','Non-renewable, synthetic',NA]],
 pic:['How many hazard pictograms do the reagents carry in total?',['0 to 2','3','4 to 5','6','7 to 9','More than 9']],
 g14:['How risky is the procedure for the operator?',['Low risk, minimal protection','Moderate risk, some protection','High risk, extensive protection',NA]],
 b1:['What type of analysis does the method provide?',['Quantitative and confirmatory','Quantitative only','Screening','Qualitative only']],
 b3:['What instrumentation is used?',['Simple and portable, such as a smartphone','Common, such as UV, HPLC-UV or GC-FID','Sophisticated, such as LC-MS or GC-MS','Advanced or rare, such as SFC or LC-MS/MS']],
-b4:['How many samples can be treated at the same time?',['95 or more','13 to 95','2 to 12','1']],
-b5:['What sample preparation is needed?',['None, or on site','Simple and low cost, such as protein precipitation','Miniaturized extraction, such as SPME or DLLME','Multi-step or conventional, such as LLE or SPE']],
-thr:['How many samples are analyzed per hour?',['More than 30','10 to 30','5 to 9','2 to 4','1 or fewer']],
-b7:['What reagents and materials are used?',['Common and commercial','Commercial but uncommon','Simple synthesis in the lab','Advanced synthesis in the lab']],
+b4:['How many samples can be treated at the same time?',['More than 95','13 to 95','2 to 12','1']],
+b5:['What sample preparation is needed?',['None, or on site','Simple and low cost, such as protein precipitation','Miniaturized extraction, such as SPME or DLLME','Multi-step, such as LLE, SPE or derivatization']],
+thr:['How many samples are finished per hour, preparation included?',['More than 30','11 to 30','10','5 to 9','2 to 4','1 or fewer']],
+b7:['What reagents and materials are used?',['Common and commercial','Commercial but uncommon, such as SPE cartridges','Simple synthesis in the lab','Advanced synthesis in the lab']],
 b8:['Is preconcentration needed?',['No','Yes, in one step','Yes, in several steps']],
 b10:['How much sample is needed?',['Up to 100 µL or mg (bio), or 10 mL or g (food, environment)','101 to 500 µL, or 10.1 to 50 mL or g','501 to 1000 µL, or 51 to 100 mL or g','More than 1000 µL, or 100 mL or g']],
-r1:['Repeatability, RSD',['Below 0.5%','Below 1.0%','Below 1.5%','Below 2.0%','2.0% or more, or not tested']],
-r2:['Intermediate precision, RSD',['Below 1.0%','Below 1.5%','Below 2.0%','Below 2.5%','2.5% or more, or not tested']],
-r3:['Reproducibility, RSD',['Below 1.5%','Below 2.0%','Below 2.5%','Below 3.0%','3.0% or more, or not tested']],
-r4:['Trueness, bias',['Below 1%','Below 2%','Below 3%','Below 4%','4% or more, or not tested']],
-r5:['Recovery and matrix effect',['Above 99.5%, no matrix effect','Above 98%','Above 97%','Above 96%','Lower, not tested, or poor matrix effect']],
+conc:['What is the analyte concentration in the sample?',['Above 10%, up to 100%','Above 1%, up to 10%','Above 0.1%, up to 1%','Above 0.01%, up to 0.1%','Above 0.001%, up to 0.01%','Above 1 ppm, up to 0.001%','Above 0.1 ppm, up to 1 ppm','Above 10 ppb, up to 0.1 ppm','Above 1 ppb, up to 10 ppb','1 ppb or less']],
+r1:['Repeatability, RSD',N5],r2:['Intermediate precision, RSD',N5],r3:['Reproducibility, RSD',N5],r4:['Trueness, bias',N5],r5:['Recovery and matrix effect',N5],
 r6:['LOQ compared with the expected level',['Below 1%','Below 3%','Below 10%','Below 25%','25% or more, or not tested']],
 r7:['Working range, upper limit divided by LOQ',['Above 100','Above 30','Above 10','Above 5','5 or less, or not tested']],
 r8:['Linearity, R²',['Above 0.99','Above 0.97','Above 0.94','Above 0.90','0.90 or less, or not tested']],
 r9:['Robustness factors tested',['5 or more','3 or 4','2','1','None']],
 r10:['Interferents tested for selectivity',['5 or more','3 or 4','2','1','None']],
-v1:['Advanced sample preparation or instrumentation, such as SPME, DLLME, HRMS or MS/MS?',H],v2:['Innovative data processing, such as AI, in silico tools or design of experiments?',H],v3:['White analytical chemistry principles or metrics considered?',['Fully','Partly','No']],v4:['Guidance from regulators or legal bodies addressed?',['Fully','Partly','No']],v5:['Innovative reagents, such as MOFs, ionic liquids, DES, carbon dots or MIPs?',H],v6:['Miniaturized devices, such as portable systems, microfluidics or smartphones?',H],v7:['Automation, such as robotics, on-flow systems or online injection?',H],v8:['Usable across fields, such as pharma, food and environment?',['Highly','Moderately','Single field']],v9:['Better LOD and LOQ, at nano or pico level?',['Large improvement','Moderate improvement','Conventional sensitivity']],v10:['A new application, matrix, analyte or theory?',['High novelty','Moderate novelty','Conventional']],
+v1:['Advanced sample preparation or instrumentation, such as SPME, DLLME, HRMS or MS/MS?',H],v2:['Innovative data processing, such as AI, algorithms or in silico prediction?',H],v3:['White analytical chemistry principles or metrics, such as AGREE, BAGI or RAPI, considered?',['Fully','Partly','No']],v4:['Guidance from regulators or legal bodies addressed?',['Fully','Partly','No']],v5:['Innovative reagents, such as MOFs, ionic liquids, DES, carbon dots or MIPs?',H],v6:['Miniaturized devices, such as portable systems, microfluidics or smartphones?',H],v7:['Automation, such as robotics, on-flow systems or online injection?',H],v8:['Usable across fields, such as pharma, food and environment, and open to collaboration?',['Highly','Moderately','Single field']],v9:['Better LOD and LOQ, at nano or pico level?',['Large improvement','Moderate improvement','Conventional sensitivity']],v10:['A new application, matrix, analyte or theory?',['High novelty','Moderate novelty','Conventional']],
 o1:['How automated is the whole process, from sample preparation to data processing?',['Fully, with minimal human work, such as robotics or online analysis','Partly, some manual steps remain','Entirely manual, such as classical LLE or manual SPE']],
 o2:['How miniaturized is the analytical system?',['Fully, such as lab-on-a-chip, sensors or microfluidics','Partly, such as SPME, MEPS or DLLME, or a compact instrument','Conventional large-scale system']],
 o3:['How advanced is the technology for preparation and analysis?',['Fully advanced, such as MS/MS','Partly advanced, such as UHPLC','Conventional only, such as standard HPLC-UV']],
@@ -140,32 +148,38 @@ s14:['Goal 14, life below water',['Monitors marine pollutants','Lab-based marine
 s15:['Goal 15, life on land',['Simple soil or biodiversity monitoring','Advanced ecological monitoring','Not relevant to ecosystems','Resource use degrades the environment','Direct harm to ecosystems']],
 s16:['Goal 16, justice and strong institutions',['Forensic or anti-counterfeit use','Could be adapted to that use','Not relevant','High false positives or negatives','High false positives and negatives']],
 s17:['Goal 17, partnerships',['Open access, or 3 or more countries','2 countries','No partnership','Description too poor to reproduce','Monopolized or restrictively patented']]};
+const HINT={conc:'Pick the range that holds your concentration. It sets the limits of the first five questions below. 1 ppm is about 1 µg/mL, and 1 ppb about 1 ng/mL.',en:'Energy in kWh is power in kW times hours per sample. A 1 kW instrument running 15 minutes uses 0.25 kWh.',thr:'Round to the nearest whole number.',r6:'LOQ as a percentage of the mean concentration expected in the sample.',cls:'Two to five analytes from different classes score higher in BAGI.'};
+const NAG={auto:1,waste:1,an:1,pic:1}; // shared questions that AGSA alone may skip
 const p3=[3,2,1,'n'],p4=[10,7.5,5,2.5],p5=[10,7.5,5,2.5,0],pv=[10,5,0],ps=[2,1,0,-1,-2],ten=(l,p)=>Array.from({length:10},(_,i)=>[l+(i+1),p]);
 // Tools: items [question id, points by option]
 const T={
-g:{n:'AGSA',c:'Green',h:'#15803d',lt:'#dcf3e3',d:'Environmental impact, from the 12 principles of green analytical chemistry.',i:[['g1',p3],['g2',p3],['g3',p3],['g4',p3],['auto',[1.5,1,1,.5]],['g6',[1.5,1,.5,'n']],['g7',p3],['waste',[1.5,1.5,1,.5]],['g9',[1.5,1,.5,'n']],['an',[3,3,3,2,1]],['kw',[3,2,1]],['g12',p3],['pic',[3,2,2,1,1,1]],['g14',p3]]},
-b:{n:'BAGI',c:'Blue',h:'#1d4ed8',lt:'#dbe6fd',d:'Practicality and applicability.',i:[['b1',p4],['an',[10,7.5,5,5,2.5]],['b3',p4],['b4',p4],['b5',p4],['thr',[10,10,7.5,5,2.5]],['b7',p4],['b8',[10,7.5,2.5]],['auto',p4],['b10',p4]]},
-r:{n:'RAPI',c:'Red',h:'#c81e1e',lt:'#fbdcdc',d:'Analytical performance.',i:ten('r',p5)},
-v:{n:'VIGI',c:'Violet',h:'#7e22ce',lt:'#eddcfb',d:'Innovation, first index.',i:ten('v',pv)},
+g:{n:'AGSA',c:'Green',h:'#15803d',lt:'#dcf3e3',d:'Environmental impact, from the 12 principles of green analytical chemistry.',i:[['g1',p3],['g2',p3],['g3',p3],['g4',p3],['auto',[1.5,1,1,.5]],['g6',[1.5,1,.5,'n']],['g7',p3],['waste',[1.5,1.5,1,.5]],['g9',[1.5,1,.5,'n']],['an',[3,3,3,2,1]],['en',p3],['g12',p3],['pic',[3,2,2,1,1,1]],['g14',p3]]},
+b:{n:'BAGI',c:'Blue',h:'#1d4ed8',lt:'#dbe6fd',d:'Practicality and applicability. Its paper recommends at least 60 points for a practical method.',i:[['b1',p4],['an',[10,7.5,5,5,2.5]],['b3',p4],['b4',p4],['b5',p4],['thr',[10,10,7.5,7.5,5,2.5]],['b7',p4],['b8',[10,7.5,2.5]],['auto',p4],['b10',p4]]},
+r:{n:'RAPI',c:'Red',h:'#c81e1e',lt:'#fbdcdc',d:'Analytical performance. If you tested several concentrations, answer each question for the one that scores lowest. You can change the concentration range inside a question.',i:ten('r',p5)},
+v:{n:'VIGI',c:'Violet',h:'#7e22ce',lt:'#eddcfb',d:'Innovation, first index. Its paper calls a score of 50 or more innovative.',i:ten('v',pv)},
 o:{n:'IMOGI',c:'Orange',h:'#ea7a0c',lt:'#fde6cd',d:'Innovation and modernization, second index. Its paper calls a score above 50 high innovation, 30 to 50 acceptable, and below 30 low.',i:ten('o',pv)},
-c:{n:'CaFRI',c:'Carbon',h:'#0f766e',d:'How well the method limits its carbon footprint. A higher score is better.',i:[['c1',[4,1]],['kw',[5,3,1]],['c3',[4,1]],['thr',[3,2,1,1,1]],['c5',[4,1]],['c6',[5,3,1]],['c7',[3,2,1]],['c8',[2,1]],['c9',[3,2,1]],['c10',[4,3,2,1]],['c11',[2,1]],['c12',[4,3,2,1]],['auto',[3,2,2,1]],['waste',[3,2,1,1]],['c15',[3,2,1]],['c16',[3,2,1]],['pic',[4,4,3,3,2,1]],['c18',[3,2,1]],['c19',[3,2,1]]]},
-s:{n:'SAMI',c:'Sustainability',h:'#b45309',d:'Effect on the 17 UN Sustainable Development Goals. Goals 8, 12 and 13 fill in from your other scores.',i:[1,2,3,4,5,6,7,9,10,11,14,15,16,17].map(k=>['s'+k,ps])}};
+c:{n:'CaFRI',c:'Carbon',h:'#0f766e',d:'How well the method limits its carbon footprint. A higher score is better.',i:[['c1',[4,1]],['kw',[5,3,1]],['c3',[4,1]],['thr',[3,2,2,1,1,1]],['c5',[4,1]],['c6',[5,3,1]],['c7',[3,2,1]],['c8',[2,1]],['c9',[3,2,1]],['c10',[4,3,2,1]],['c11',[2,1]],['c12',[4,3,2,1]],['auto',[3,2,2,1]],['waste',[3,2,1,1]],['c15',[3,2,1]],['c16',[3,2,1]],['pic',[4,4,3,3,2,1]],['c18',[3,2,1]],['c19',[3,2,1]]]},
+s:{n:'SAMI',c:'Sustainability',h:'#b45309',d:'Effect on the 17 UN Sustainable Development Goals. Goals 8, 12 and 13 fill in from your other scores. Every goal has weight 1 unless you change it, up to 4.',i:[1,2,3,4,5,6,7,9,10,11,14,15,16,17].map(k=>['s'+k,ps])}};
 const K=Object.keys(T),first={};K.forEach(k=>T[k].i.forEach(([q])=>first[q]??=k));
 const TR={c9:3,c10:4,c11:2}; // CaFRI gives full points when nothing is transported
 let S,cur='g',saved=[];
-const EXA={g1:1,g2:1,g3:2,g4:1,auto:1,g6:1,g7:0,waste:0,g9:1,an:3,kw:1,g12:2,pic:2,g14:1,b1:1,b3:1,b4:2,b5:1,thr:2,b7:0,b8:0,b10:1,r1:1,r2:1,r3:4,r4:1,r5:1,r6:1,r7:1,r8:0,r9:1,r10:1,v1:1,v2:0,v3:0,v4:1,v5:2,v6:2,v7:1,v8:1,v9:1,v10:1,o1:1,o2:2,o3:1,o4:0,o5:1,o6:1,o7:2,o8:1,o9:1,o10:1,c1:1,c3:1,c5:1,c6:2,c7:1,c8:0,c12:0,c15:0,c16:2,c18:0,c19:2,s1:2,s2:2,s3:1,s4:1,s5:2,s6:2,s7:3,s9:2,s10:1,s11:1,s14:2,s15:2,s16:2,s17:2};
-const blank=()=>({name:'',a:{},mode:3,ex:false,kw:'',mn:'',ef:''}),sample=()=>({...blank(),name:'HPLC-DAD assay of drug X',a:{...EXA},ex:true,kw:'0.8',mn:'10',ef:'0.4'});
-const val=(q,p)=>q in TR&&S.a.c8===0?TR[q]:S.a[q]===undefined?undefined:p[S.a[q]];
-const need=k=>T[k].i.filter(([q])=>val(q,[1,1,1,1,1,1])===undefined).length;
-function score(k){if(k==='s'){const g=goals();return Object.values(g).some(v=>v===undefined)?null:Object.values(g).reduce((a,b)=>a+b,0)/34*100}
- if(need(k))return null;let s=0,m=k==='g'?36:k==='c'?65:100;T[k].i.forEach(([q,p])=>{const v=val(q,p);v==='n'?m-=Math.max(...p.filter(x=>x!=='n')):s+=v});return m?s/m*100:null}
+const EXA={g1:1,g2:1,g3:2,g4:1,auto:1,g6:1,g7:0,waste:0,g9:1,an:3,cls:0,en:1,kw:1,conc:4,g12:2,pic:2,g14:1,b1:1,b3:1,b4:2,b5:1,thr:3,b7:0,b8:0,b10:1,r1:1,r2:1,r3:4,r4:1,r5:1,r6:1,r7:1,r8:0,r9:1,r10:1,v1:1,v2:0,v3:0,v4:1,v5:2,v6:2,v7:1,v8:1,v9:1,v10:1,o1:1,o2:2,o3:1,o4:0,o5:1,o6:1,o7:2,o8:1,o9:1,o10:1,c1:1,c3:1,c5:1,c6:2,c7:1,c8:0,c12:0,c15:0,c16:2,c18:0,c19:2,s1:2,s2:2,s3:1,s4:1,s5:2,s6:2,s7:3,s9:2,s10:1,s11:1,s14:2,s15:2,s16:2,s17:2};
+const blank=()=>({name:'',a:{},lv:{},na:{},w:{},mode:3,ex:false,kw:'',mn:'',ef:''}),sample=()=>({...blank(),name:'HPLC-DAD assay of drug X',a:{...EXA},ex:true,kw:'0.8',mn:'10',ef:'0.4'});
+const L=q=>S.lv[q]??S.a.conc,wt=k=>S.w[k]??1;
+function opts(q){if(!(q in LIM))return Q[q][1];const l=L(q);if(l===undefined)return Q[q][1];const no=', or not tested';
+ if(q==='r5'){const m=['weak matrix effect','acceptable matrix effect','matrix effect optional','matrix effect optional'];return [0,1,2,3].map(i=>REC[LIM.r5[l]+i]+'%, '+m[i]).concat('Outside these limits'+no)}
+ const x=LIM[q][l],a=x.map(v=>'Below '+v+'%');if(q==='r4')a.unshift(a[0]+', confirmed with a certified reference material');return a.concat(x.at(-1)+'% or more'+no)}
+function val(q,p,k){if(k==='g'&&S.na[q])return 'n';if(q in TR&&S.a.c8===0)return TR[q];const i=S.a[q];if(i===undefined)return;if(q==='an'&&k==='b'&&(i===2||i===3)){if(S.a.cls===undefined)return;if(S.a.cls===1)return 7.5}return p[i]}
+const need=k=>T[k].i.filter(([q])=>val(q,[1,1,1,1,1,1],k)===undefined).length;
+function score(k){if(k==='s'){const g=goals();return Object.values(g).some(v=>v===undefined)?null:Object.keys(g).reduce((a,k)=>a+g[k]*wt(k),0)/Object.keys(g).reduce((a,k)=>a+2*wt(k),0)*100}
+ if(need(k))return null;let s=0,m=k==='g'?36:k==='c'?65:100;T[k].i.forEach(([q,p])=>{const v=val(q,p,k);v==='n'?m-=Math.max(...p.filter(x=>x!=='n')):s+=v});return m?s*100/m:null}
 const lvl=x=>x===null?undefined:x>=75?2:x>=51?1:x>=50?0:x>=40?-1:-2;
-function goals(){const o={};for(let k=1;k<=17;k++)o[k]=k===8?(score('b')===null||score('r')===null?undefined:lvl(Math.min(score('b'),score('r')))):k===12?lvl(score('g')):k===13?lvl(score('c')):val('s'+k,ps);return o}
+function goals(){const o={};for(let k=1;k<=17;k++)o[k]=k===8?lvl(score('b')):k===12?lvl(score('g')):k===13?lvl(score('c')):val('s'+k,ps);return o}
 function white(){const a=['g','b','r'].map(score);if(S.mode===5){const v=score('v'),o=score('o');a.push(v===null||o===null?null:(v+o)/2)}return a.includes(null)?null:a.reduce((x,y)=>x+y,0)/a.length}
 const band=t=>t>=80?'Excellent':t>=60?'Good':t>=40?'Moderate':'Poor',f1=x=>x===null?'–':x.toFixed(1),f0=x=>x===null?'–':String(Math.round(x)).replace('-','−');
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
 const svg=(w,h,s,x='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" ${x} font-family="Archivo,Arial,sans-serif">${s}</svg>`;
-function tile(pts,k,i){const [q,p]=T[k].i[i],v=val(q,p),nums=p.filter(x=>x!=='n'),t=v===undefined||v==='n'?null:(v-Math.min(...nums))/(Math.max(...nums)-Math.min(...nums)),fill=t===null?'#fff':mix(T[k].lt,T[k].h,t),cx=pts.reduce((a,z)=>a+z[0],0)/4,cy=pts.reduce((a,z)=>a+z[1],0)/4;
+function tile(pts,k,i){const [q,p]=T[k].i[i],v=val(q,p,k),nums=p.filter(x=>x!=='n'),t=v===undefined||v==='n'?null:(v-Math.min(...nums))/(Math.max(...nums)-Math.min(...nums)),fill=t===null?'#fff':mix(T[k].lt,T[k].h,t),cx=pts.reduce((a,z)=>a+z[0],0)/4,cy=pts.reduce((a,z)=>a+z[1],0)/4;
  return `<polygon points="${pts.map(z=>z.join()).join(' ')}" fill="${fill}" stroke="${t===null?'#b9bbc4':'#fff'}" stroke-width="2.5"${t===null?' stroke-dasharray="5 4"':''}><title>${esc(T[k].n+' '+(i+1)+': '+Q[q][0])}</title></polygon><text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${t!==null&&t>.6?'#fff':'#17181c'}">${i+1}</text>`}
 function M(x){let o='';const R=(a,b,w,h)=>[[a,b],[a+w,b],[a+w,b+h],[a,b+h]];
  for(let i=0;i<14;i++)o+=tile(R((i%2)*48,Math.floor(i/2)*60,48,60),'g',i);
@@ -186,7 +200,7 @@ function F(x){const t=score('c'),pt=Object.fromEntries(T.c.i),col=Z.map(z=>{cons
  [[84,72,30,40],[142,54,20,28],[186,56,18,25],[224,70,16,22],[256,94,14,19]].forEach(([a,b,r,s],j)=>{const i=j+3,lx=300,ly=[26,60,94,128,162][4-j];o+=`<ellipse cx="${a}" cy="${b}" rx="${r}" ry="${s}" fill="${col[i]}" stroke="#17181c" stroke-width="4"/><text x="${a}" y="${b+7}" text-anchor="middle" font-size="19" font-weight="700" fill="${ink(col[i])}">${j+1}</text>`});
  o+=Z.slice(3).map((z,j)=>`<text x="286" y="${196+j*27}" font-size="19" fill="#17181c"><tspan font-weight="700">${j+1}</tspan> ${z[0]}</text>`).join('');
  return svg(396,494,o+`<text x="157" y="468" text-anchor="middle" font-size="36" font-weight="800" fill="#17181c">${f0(t)}</text><text x="190" y="468" font-size="20" fill="#17181c">${t===null?'':'of 100'}</text>`,x)}
-const all=()=>K.reduce((n,k)=>n+T[k].i.filter(([q])=>first[q]===k).length,0);
+const all=()=>K.reduce((n,k)=>n+T[k].i.filter(([q])=>first[q]===k).length,2); // plus concentration and chemical class
 function live(){
  $('fM').innerHTML=M();$('fA').innerHTML=A();$('fS').innerHTML=W();$('fC').innerHTML=F();[['fM','Letter M'],['fA','Letter A, whiteness '+f1(white())],['fS','SAMI '+f0(score('s'))],['fC','CaFRI '+f0(score('c'))]].forEach(([i,t])=>{$(i).role='img';$(i).ariaLabel=t});
  $('wcap').textContent=S.mode===3?'Whiteness from red, green and blue':'Whiteness with innovation';$('ex').hidden=!S.ex;
@@ -195,19 +209,26 @@ function live(){
  $('bars').innerHTML='<h2>All scores</h2>'+K.map(k=>{const s=score(k);return `<div class="b"><span>${T[k].n}</span><div><i style="width:${Math.max(0,s??0)}%;background:${mix(T[k].h,'#ffffff',.22)}"></i></div><b>${k==='s'||k==='c'?f0(s):f1(s)}</b></div>`}).join('')+'<p>SAMI can fall below zero, and then shows no bar.</p>';
  const g=[S.kw,S.mn,S.ef];$('grams').textContent=g.every(v=>v!==''&&+v>=0)?`${(+S.kw*+S.mn/60*+S.ef*1000).toFixed(1)} g CO₂ per sample from instrument electricity`:'Fill the three boxes to see grams per sample.';
  $('neutral').hidden=cur!=='s'||!need('s');store()}
+const wsel=k=>`<label for="w-${k}">Weight</label> <select id="w-${k}" data-w="${k}">${[1,2,3,4].map(i=>`<option${wt(k)===i?' selected':''}>${i}</option>`).join('')}</select>`;
 function form(){const t=T[cur];$('tt').textContent=t.c+', '+t.n;$('td').textContent=t.d;
- const old=t.i.filter(([q])=>first[q]!==cur);$('auto').innerHTML=old.map(([q])=>`<li>${esc(Q[q][0])} <b>${S.a[q]===undefined?'Not answered yet, see '+T[first[q]].c:esc(Q[q][1][S.a[q]])}</b></li>`).join('')+(cur==='s'?[[8,'BAGI and RAPI'],[12,'AGSA'],[13,'CaFRI']].map(([k,n])=>`<li>Goal ${k}, from ${n}: <b>${goals()[k]===undefined?'waiting for that score':goals()[k]}</b></li>`).join(''):'');
- $('qs').innerHTML=t.i.map(([q,p],n)=>first[q]!==cur||(q in TR&&S.a.c8===0)?'':`<fieldset class="q" role="radiogroup" aria-labelledby="h-${q}"><h3 id="h-${q}">${n+1}. ${esc(Q[q][0])}</h3><div class="opts">${Q[q][1].map((o,i)=>`<label><input type="radio" name="${q}" id="${q}-${i}" value="${i}"${S.a[q]===i?' checked':''}><span>${esc(o)}</span><i>${p[i]==='n'?'':String(p[i]).replace('-','−')}</i></label>`).join('')}</div></fieldset>`).join('');
+ const old=t.i.filter(([q])=>first[q]!==cur);$('auto').innerHTML=old.map(([q])=>`<li>${esc(Q[q][0])} <b>${S.a[q]===undefined?'Not answered yet, see '+T[first[q]].c:esc(opts(q)[S.a[q]])}</b></li>`).join('')+(cur==='s'?[[8,'BAGI'],[12,'AGSA'],[13,'CaFRI']].map(([k,n])=>`<li>Goal ${k}, from ${n}: <b>${goals()[k]===undefined?'waiting for that score':goals()[k]}</b> ${wsel(k)}</li>`).join(''):'');
+ const show=(q,p,n)=>{const head=q in LIM?`<p class="sub"><label for="lv-${q}">Concentration</label><select id="lv-${q}" data-lv="${q}">${Q.conc[1].map((o,i)=>`<option value="${i}"${L(q)===i?' selected':''}>${esc(o)}</option>`).join('')}</select></p>`:cur==='s'?`<p class="sub">${wsel(+q.slice(1))}</p>`:'';
+  return `<fieldset class="q" role="radiogroup" aria-labelledby="h-${q}"><h3 id="h-${q}">${n?n+'. ':''}${esc(Q[q][0])}</h3>${HINT[q]?`<p class="sub">${esc(HINT[q])}</p>`:''}${head}<div class="opts">${opts(q).map((o,i)=>`<label><input type="radio" name="${q}" id="${q}-${i}" value="${i}"${S.a[q]===i?' checked':''}><span>${esc(o)}</span><i>${!p||p[i]==='n'?'':String(p[i]).replace('-','−')}</i></label>`).join('')}</div>${cur==='g'&&q in NAG?`<label class="na"><input type="checkbox" data-na="${q}" id="na-${q}"${S.na[q]?' checked':''}><span>Not applicable in AGSA. Your answer still counts in the other tools.</span></label>`:''}</fieldset>`};
+ $('qs').innerHTML=(cur==='r'?show('conc')+(S.a.conc===undefined?'<p class="note">Questions 1 to 5 appear after you pick a concentration.</p>':''):'')+t.i.map(([q,p],n)=>q==='an'&&cur==='b'&&(S.a.an===2||S.a.an===3)?show('cls'):first[q]!==cur||(q in TR&&S.a.c8===0)||(q in LIM&&S.a.conc===undefined)?'':show(q,p,n+1)).join('');
  $('calc').hidden=cur!=='c';const nx=K[K.indexOf(cur)+1];$('next').textContent=nx?'Next: '+T[nx].c:'See the result'}
 function go(k){cur=k;form();live();$('main').scrollIntoView();$('t-'+k)?.scrollIntoView({block:'nearest',inline:'nearest'})}
 const cols=['Whiteness',...K.map(k=>T[k].n)];
 function table(){$('cmp').hidden=!saved.length;const best=cols.map((_,i)=>Math.max(...saved.map(r=>r.s[i]??-999)));$('cmp').innerHTML=`<thead><tr><th>Method</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${saved.map((r,j)=>`<tr><td>${esc(r.name)}${r.ex?' (example)':''}<br><small class="note">${r.mode===5?'whiteness with innovation':'whiteness from RGB'}</small></td>${r.s.map((v,i)=>`<td>${v===null?'–':v===best[i]&&saved.length>1?`<b>${v.toFixed(1)}</b>`:v.toFixed(1)}</td>`).join('')}<td><button type="button" data-o="${j}" aria-label="Open ${esc(r.name)}">Open</button> <button type="button" data-d="${j}" aria-label="Remove ${esc(r.name)}">Remove</button></td></tr>`).join('')}</tbody>`;$('cmpn').textContent=saved.length?'The best value in each column is bold. Saved methods stay in this browser only.':'Finish a method and add it here to compare it with others. Saved methods stay in this browser only.'}
-function store(){try{localStorage.setItem('ma2',JSON.stringify({S,saved,cur}))}catch{}}
+function store(){try{localStorage.setItem('ma3',JSON.stringify({S,saved,cur}))}catch{}}
 function fill(){$('mname').value=S.name;['kw','mn','ef'].forEach(i=>$(i).value=S[i]);form();live();table()}
 const say=t=>$('msg').textContent=t;
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.k);$('t-'+cur).focus({preventScroll:true})}};
 $('qs').addEventListener('submit',e=>e.preventDefault());
-$('qs').addEventListener('change',e=>{S.a[e.target.name]=+e.target.value;if(e.target.name==='c8'){form();$('c8-'+e.target.value).focus()}live()});
+$('main').addEventListener('change',e=>{const x=e.target,d=x.dataset,re=id=>{form();$(id)?.focus()};
+ if(d.w)S.w[d.w]=+x.value;else if(d.na){if(x.checked)S.na[d.na]=1;else delete S.na[d.na]}
+ else if(d.lv){S.lv[d.lv]=+x.value;delete S.a[d.lv];re(x.id)}
+ else if(x.name in Q){const v=+x.value;if(x.name==='conc'&&S.a.conc!==v){S.lv={};['r1','r2','r3','r4','r5'].forEach(q=>delete S.a[q])}S.a[x.name]=v;if(x.name==='c8'||x.name==='conc')re(x.id)}
+ live()});
 $('next').onclick=()=>{const nx=K[K.indexOf(cur)+1];nx?go(nx):$('res').scrollIntoView()};
 $('neutral').onclick=()=>{T.s.i.forEach(([q])=>S.a[q]??=2);form();live()};
 $('mname').oninput=e=>{S.name=e.target.value;store()};['kw','mn','ef'].forEach(i=>$(i).oninput=e=>{S[i]=e.target.value;live()});
@@ -215,15 +236,17 @@ $('mode').onchange=e=>{S.mode=+e.target.value;live()};
 $('new').onclick=()=>{S=blank();cur='g';fill();$('mname').focus()};$('sample').onclick=()=>{S=sample();cur='g';fill()};
 $('save').onclick=()=>{const w=white();if(w===null)return say('Finish the questions for whiteness first.');const r={name:S.name||'Unnamed method',ex:S.ex,mode:S.mode,s:[w,...K.map(score)],st:JSON.parse(JSON.stringify(S))},i=saved.findIndex(x=>x.name===r.name);i<0?saved.push(r):saved[i]=r;table();store();say(r.name+(i<0?' added to the comparison.':' updated in the comparison.'))};
 $('cmp').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d!==undefined){saved.splice(+b.dataset.d,1);table();store()}else{S=JSON.parse(JSON.stringify(saved[+b.dataset.o].st));fill();$('top').scrollIntoView()}};
-const rows=()=>K.flatMap(k=>T[k].i.map(([q,p])=>[T[k].n,Q[q][0],q in TR&&S.a.c8===0?NA:S.a[q]===undefined?'':Q[q][1][S.a[q]],val(q,p)==='n'?NA:val(q,p)??'']));
-$('copy').onclick=async()=>{const t=`Modified MA Tool (draft)\nMethod: ${S.name||'Unnamed method'}${S.ex?' (example answers)':''}\nWhiteness: ${f1(white())}% (${S.mode===3?'mean of red, green, blue':'red, green, blue and innovation'})\n`+K.map(k=>`${T[k].n}: ${f1(score(k))}`).join('\n')+'\n\n'+rows().map(r=>`${r[0]} | ${r[1]} | ${r[2]||'not answered'} | ${r[3]}`).join('\n');try{await navigator.clipboard.writeText(t);say('Report copied.')}catch{say('Copying was blocked by the browser.')}};
+const rows=()=>K.flatMap(k=>{const o=[];if(k==='r')o.push(['RAPI',Q.conc[0],S.a.conc===undefined?'':Q.conc[1][S.a.conc],'','']);
+ T[k].i.forEach(([q,p])=>{const v=val(q,p,k),i=S.a[q];o.push([T[k].n,Q[q][0],q in TR&&S.a.c8===0||v==='n'?NA:i===undefined?'':opts(q)[i],v==='n'?NA:v??'',k==='s'?'Weight '+wt(q.slice(1)):q in LIM&&L(q)!==undefined?'Limits for: '+Q.conc[1][L(q)]:q==='an'&&k==='b'&&(i===2||i===3)&&S.a.cls!==undefined?Q.cls[1][S.a.cls]:''])});
+ if(k==='s')[[8,'BAGI'],[12,'AGSA'],[13,'CaFRI']].forEach(([g,n])=>o.push(['SAMI','Goal '+g+', filled from '+n,score(n==='BAGI'?'b':n==='AGSA'?'g':'c')?.toFixed(1)??'',goals()[g]??'','Weight '+wt(g)]));return o});
+$('copy').onclick=async()=>{const t=`Modified MA Tool, version 2.0 beta\nMethod: ${S.name||'Unnamed method'}${S.ex?' (example answers)':''}\nWhiteness: ${f1(white())}% (${S.mode===3?'mean of red, green, blue':'red, green, blue and innovation'})\n`+K.map(k=>`${T[k].n}: ${f1(score(k))}`).join('\n')+'\n\n'+rows().map(r=>`${r[0]} | ${r[1]} | ${r[2]||'not answered'} | ${r[3]}${r[4]?' | '+r[4]:''}`).join('\n');try{await navigator.clipboard.writeText(t);say('Report copied.')}catch{say('Copying was blocked by the browser.')}};
 const picture=()=>svg(1960,640,`<rect width="1960" height="640" fill="#fff"/><text x="40" y="62" font-size="34" font-weight="800" fill="#17181c">Modified MA Tool</text><text x="350" y="62" font-size="28" fill="#17181c">${esc(S.name||'Unnamed method')}${S.ex?' (example)':''}</text>`+M('x="40" y="110" width="516" height="494"')+A('x="620" y="110" width="400" height="494"')+W('x="1070" y="110" width="420" height="494"')+F('x="1540" y="110" width="396" height="494"'),'width="1960" height="640"');
 (async()=>{const d={save:async({filename,data})=>{const u=URL.createObjectURL(data),l=document.createElement('a');l.href=u;l.download=filename;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};$('png').hidden=$('csv').hidden=false;const nm=()=>'Modified-MA-'+((S.name||'method').replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)||'method'),sv=async(filename,data)=>{try{await d.save({filename,data});say('Saved.')}catch{say('The file was not saved.')}};
  $('png').onclick=()=>{const im=new Image;im.onerror=()=>say('The picture could not be made.');im.onload=()=>{const c=document.createElement('canvas');c.width=3920;c.height=1280;c.getContext('2d').drawImage(im,0,0,3920,1280);c.toBlob(b=>sv(nm()+'.png',b),'image/png')};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(picture())};
- $('csv').onclick=()=>{const c=s=>'"'+(typeof s==='number'?s:String(s).replace(/^[=+\-@]/,"'$&")).toString().replace(/"/g,'""')+'"';sv(nm()+'.csv',new Blob(['\ufeff'+[['Method',S.name],['Whiteness',f1(white())],...K.map(k=>[T[k].n,f1(score(k))]),[],['Tool','Question','Answer','Points'],...rows()].map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}))}})();
+ $('csv').onclick=()=>{const c=s=>'"'+(typeof s==='number'?s:String(s).replace(/^[=+\-@]/,"'$&")).toString().replace(/"/g,'""')+'"';sv(nm()+'.csv',new Blob(['\ufeff'+[['Method',S.name],['Whiteness',f1(white())],...K.map(k=>[T[k].n,f1(score(k))]),[],['Tool','Question','Answer','Points','Note'],...rows()].map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}))}})();
 const ok=s=>s&&s.a&&typeof s.a==='object'&&Object.entries(s.a).every(([q,i])=>Q[q]&&Number.isInteger(i)&&i>=0&&i<Q[q][1].length);
-function start(d){if(!ok(d?.S)){try{d=JSON.parse(localStorage.getItem('ma2'))}catch{d=null}}S=ok(d?.S)?{...blank(),...d.S,mode:d.S.mode===5?5:3}:sample();saved=Array.isArray(d?.saved)?d.saved.filter(r=>ok(r.st)&&Array.isArray(r.s)):[];cur=T[d?.cur]?d.cur:'g';fill()}
+function start(d){if(!ok(d?.S)){try{d=JSON.parse(localStorage.getItem('ma3'))}catch{d=null}}S=ok(d?.S)?{...blank(),...d.S,mode:d.S.mode===5?5:3}:sample();saved=Array.isArray(d?.saved)?d.saved.filter(r=>ok(r.st)&&Array.isArray(r.s)):[];cur=T[d?.cur]?d.cur:'g';fill()}
 start();const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,saved,cur}));hot?.ready?.(d=>{if(ok(d?.S))start(d)});
-window.__ma={score,white,goals,set:a=>{S={...blank(),a};fill()},picture,all};
+window.__ma={score,white,goals,set:(a,x)=>{S={...blank(),...x,a};fill()},tab:go,opts,picture,all};
 }
 </script></body></html>
