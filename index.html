@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Modified MA Tool</title>
-<meta name="claude:search" content="Modified MA Tool, a beta multi-color assessment page for analytical chemistry methods. One questionnaire gives AGSA green, BAGI blue, RAPI red, VIGI violet and IMOGI orange scores drawn as a letter M, a whiteness score drawn as a letter A, a SAMI sustainability wheel and a CaFRI carbon footprint. Saves several methods and compares them side by side.">
+<meta name="claude:search" content="Modified MA Tool, a multi-color assessment page for analytical chemistry methods. One questionnaire gives AGSA green, BAGI blue, RAPI red, VIGI violet and IMOGI orange scores drawn as a letter M, a whiteness score drawn as a letter A, a SAMI sustainability wheel and a CaFRI carbon footprint. Saves several methods and compares them side by side.">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17181c);--ink:light-dark(#17181c,#f1f1f3);--soft:light-dark(#5a5c66,#b1b3bd);--line:light-dark(#d5d6db,#3b3d46);--top:#17181c}
@@ -26,7 +26,7 @@ input[type=text],input[type=number]{border:2px solid var(--line);background:var(
 @media(max-width:480px){#board figure{padding:14px 8px}#board figcaption{font-size:15px}}
 </style>
 <header id="top" class="band"><div class="in">
-<div class="head"><div><h1>Modified MA Tool</h1><p style="margin:0">One questionnaire for five colors, whiteness, sustainability and carbon footprint. Version 2.0 beta. Validation on published methods is pending.</p></div>
+<div class="head"><div><h1>Modified MA Tool</h1><p style="margin:0">One questionnaire for five colors, whiteness, sustainability and carbon footprint. Version 2.0.</p></div>
 <div><label for="mname">Method name</label><input id="mname" type="text" maxlength="60" autocomplete="off"><div class="row"><button class="main" id="new">Start my method</button><button id="sample">Load example</button></div></div></div>
 <div id="board">
 <figure><figcaption>Letter M<span>Five colors, one tile per question</span></figcaption><div id="fM"></div></figure>
@@ -61,7 +61,7 @@ input[type=text],input[type=number]{border:2px solid var(--line);background:var(
 </style>
 <section id="res" class="band"><div class="in two"><div><p id="big"></p><h2 id="verdict"></h2><p>80 and above is excellent, 60 good, 40 moderate, below 40 poor. These are the MA Tool bands.</p>
 <div id="mode" role="radiogroup" aria-label="How whiteness is calculated"><label><input type="radio" name="mode" id="m3" value="3">Whiteness from red, green and blue</label><label><input type="radio" name="mode" id="m5" value="5">Add innovation as a fourth equal share, the mean of violet and orange</label></div>
-<div class="row"><button class="main" id="save" style="background:#fff;color:#17181c">Add to comparison</button><button id="png" hidden>Save picture</button><button id="csv" hidden>Save answers</button><button id="copy">Copy report</button></div><p id="msg" role="status"></p></div>
+<div class="row"><button class="main" id="save" style="background:#fff;color:#17181c">Add to comparison</button><button id="pdf" hidden>Download PDF report</button><button id="png" hidden>Save picture</button><button id="csv" hidden>Save answers</button></div><p id="msg" role="status"></p></div>
 <div id="bars"></div></div></section>
 
 <section class="band"><div class="in"><h2>Compare methods</h2><p class="note" id="cmpn">Finish a method and add it here to compare it with others. Saved methods stay in this browser only.</p><div class="scroll"><table id="cmp" hidden></table></div></div></section>
@@ -239,10 +239,41 @@ $('cmp').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datase
 const rows=()=>K.flatMap(k=>{const o=[];if(k==='r')o.push(['RAPI',Q.conc[0],S.a.conc===undefined?'':Q.conc[1][S.a.conc],'','']);
  T[k].i.forEach(([q,p])=>{const v=val(q,p,k),i=S.a[q];o.push([T[k].n,Q[q][0],q in TR&&S.a.c8===0||v==='n'?NA:i===undefined?'':opts(q)[i],v==='n'?NA:v??'',k==='s'?'Weight '+wt(q.slice(1)):q in LIM&&L(q)!==undefined?'Limits for: '+Q.conc[1][L(q)]:q==='an'&&k==='b'&&(i===2||i===3)&&S.a.cls!==undefined?Q.cls[1][S.a.cls]:''])});
  if(k==='s')[[8,'BAGI'],[12,'AGSA'],[13,'CaFRI']].forEach(([g,n])=>o.push(['SAMI','Goal '+g+', filled from '+n,score(n==='BAGI'?'b':n==='AGSA'?'g':'c')?.toFixed(1)??'',goals()[g]??'','Weight '+wt(g)]));return o});
-$('copy').onclick=async()=>{const t=`Modified MA Tool, version 2.0 beta\nMethod: ${S.name||'Unnamed method'}${S.ex?' (example answers)':''}\nWhiteness: ${f1(white())}% (${S.mode===3?'mean of red, green, blue':'red, green, blue and innovation'})\n`+K.map(k=>`${T[k].n}: ${f1(score(k))}`).join('\n')+'\n\n'+rows().map(r=>`${r[0]} | ${r[1]} | ${r[2]||'not answered'} | ${r[3]}${r[4]?' | '+r[4]:''}`).join('\n');try{await navigator.clipboard.writeText(t);say('Report copied.')}catch{say('Copying was blocked by the browser.')}};
+// PDF report, written here so the page needs no outside library
+const WA={'–':150,'—':151,'’':146,'‘':145,'“':147,'”':148,'•':149,'€':128},pdfs=s=>[...String(s).replace(/₂/g,'2').replace(/−/g,'-').replace(/≥/g,'>=').replace(/≤/g,'<=')].map(c=>WA[c]??(c.charCodeAt(0)<256?c.charCodeAt(0):63));
+function report(jpg,iw,ih){
+ const Wd=595,Ht=842,X=42,R=Wd-X,cx=document.createElement('canvas').getContext('2d'),pages=[];let o,y;
+ const w=(s,z,b)=>{cx.font=(b?'bold ':'')+'100px Helvetica,Arial,sans-serif';return cx.measureText(s).width*z/100*1.03},rgb=h=>hex(h).map(v=>(v/255).toFixed(3)).join(' ');
+ const page=()=>{pages.push(o=[]);y=Ht-46},room=h=>{if(y-h<52)page()};
+ const tx=(s,x,yy,z=9,b=0,c='#17181c')=>o.push(`BT /F${b?2:1} ${z} Tf ${rgb(c)} rg ${x} ${yy.toFixed(1)} Td <${pdfs(s).map(v=>v.toString(16).padStart(2,'0')).join('')}> Tj ET`);
+ const box=(x,yy,ww,h,c)=>o.push(`${rgb(c)} rg ${x} ${yy.toFixed(1)} ${ww} ${h} re f`);
+ const wrap=(s,ww,z,b)=>{const out=[];let l='';String(s).split(' ').forEach(q=>{const n=l?l+' '+q:q;if(l&&w(n,z,b)>ww){out.push(l);l=q}else l=n});out.push(l);return out};
+ const plain=s=>!pdfs(s).includes(63)||s.includes('?'),nm=S.name||'Unnamed method',wh=white();
+ page();tx('Modified MA Tool report',X,y-6,20,1);y-=28;
+ if(plain(nm))wrap('Method: '+nm+(S.ex?' (example answers, not a real method)':''),R-X,11,1).forEach(l=>{tx(l,X,y,11,1);y-=15});else if(S.ex){tx('Example answers, not a real method',X,y,11,1);y-=15}
+ tx('Version 2.0, report made on '+new Date().toISOString().slice(0,10),X,y,9,0,'#5a5c66');y-=14;
+ const ph=(R-X)*ih/iw;o.push(`q ${R-X} 0 0 ${ph.toFixed(1)} ${X} ${(y-ph).toFixed(1)} cm /Im Do Q`);y-=ph+22;
+ tx('Whiteness: '+(wh===null?'not finished':wh.toFixed(1)+'%, '+band(wh)),X,y,15,1);y-=15;tx(S.mode===3?'Mean of green (AGSA), blue (BAGI) and red (RAPI).':'Mean of green (AGSA), blue (BAGI), red (RAPI) and innovation, which is the mean of VIGI and IMOGI.',X,y,9,0,'#5a5c66');y-=20;
+ K.forEach(k=>{const s=score(k),l=wrap(T[k].d.split(/(?<=\.) /).filter(q=>!/\byour?\b/i.test(q)).join(' '),R-X-190,8.5);room(l.length*11+8);box(X,y-3,6,11,T[k].h);tx(T[k].c+', '+T[k].n,X+12,y,10,1);tx(s===null?'not finished':s.toFixed(1),X+125,y,10,1);l.forEach((q,i)=>tx(q,X+190,y-i*11,8.5));y-=l.length*11+7});
+ const all=rows(),c=[X,X+212,X+452,R];
+ K.forEach(k=>{const s=score(k);room(70);y-=14;box(X,y-6,R-X,20,T[k].h);tx(T[k].c+', '+T[k].n+': '+(s===null?'not finished':s.toFixed(1)),X+8,y,11,1,'#ffffff');y-=20;tx('Question',c[0],y,8.5,1);tx('Answer',c[1],y,8.5,1);tx('Points',c[2],y,8.5,1);y-=13;
+  all.filter(q=>q[0]===T[k].n).forEach(q=>{const a=wrap(q[1],200,8.5),b=wrap(q[2]===''?'Not answered':q[2],228,8.5),n=q[4]?wrap(q[4],228,7.5):[],h=Math.max(a.length*10.5,b.length*10.5+n.length*9.5)+6;room(h);a.forEach((l,i)=>tx(l,c[0],y-i*10.5,8.5));b.forEach((l,i)=>tx(l,c[1],y-i*10.5,8.5));n.forEach((l,i)=>tx(l,c[1],y-b.length*10.5-i*9.5,7.5,0,'#5a5c66'));tx(q[3]===NA?'n/a':String(q[3]),c[2],y,8.5,1);y-=h;box(X,y+7,R-X,.5,'#d5d6db');y-=3})});
+ const ref=['MA Tool, Microchemical Journal, 2025, doi.org/10.1016/j.microc.2025.114781','AGSA, Sustainable Chemistry and Pharmacy, 2025, doi.org/10.1016/j.scp.2025.102051','BAGI, Green Chemistry, 2023, doi.org/10.1039/d3gc02347h','RAPI, Green Chemistry, 2025, doi.org/10.1039/d4gc05298f','VIGI, Analytical Chemistry, 2025, pmc.ncbi.nlm.nih.gov/articles/PMC12131222','IMOGI, 2026, doi.org/10.1039/d6ay00317f','CaFRI, BMC Chemistry, 2025, doi.org/10.1186/s13065-025-01486-2','SAMI, Sustainable Chemistry and Pharmacy, 2026, doi.org/10.1016/j.scp.2025.102294'];
+ room(60+ref.length*12);y-=16;tx('Original tools to cite',X,y,12,1);y-=16;ref.forEach(l=>{tx(l,X,y,8.5);y-=12});
+ pages.forEach((p,i)=>{o=p;tx('Modified MA Tool, drahmedeemad-creator.github.io/Modified-MA-Tool',X,28,8,0,'#5a5c66');tx(`Page ${i+1} of ${pages.length}`,R-52,28,8,0,'#5a5c66')});
+ const enc=s=>Uint8Array.from(s,q=>q.charCodeAt(0)),parts=[],off=[];let len=0;const put=v=>{const u=typeof v==='string'?enc(v):v;parts.push(u);len+=u.length},obj=(n,...v)=>{off[n]=len;put(n+' 0 obj\n');v.forEach(put);put('\nendobj\n')},N=pages.length;
+ put('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${N}/Kids[${pages.map((_,i)=>6+i*2+' 0 R').join(' ')}]>>`);
+ ['Helvetica','Helvetica-Bold'].forEach((n,i)=>obj(3+i,`<</Type/Font/Subtype/Type1/BaseFont/${n}/Encoding/WinAnsiEncoding>>`));
+ obj(5,`<</Type/XObject/Subtype/Image/Width ${iw}/Height ${ih}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`,jpg,'\nendstream');
+ pages.forEach((p,i)=>{const s=p.join('\n');obj(6+i*2,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${Wd} ${Ht}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>/XObject<</Im 5 0 R>>>>/Contents ${7+i*2} 0 R>>`);obj(7+i*2,`<</Length ${s.length}>>stream\n${s}\nendstream`)});
+ const M=6+N*2;obj(M,`<</Title<feff${[...('Modified MA Tool report, '+nm)].map(q=>[...Array(q.length)].map((_,i)=>q.charCodeAt(i).toString(16).padStart(4,'0')).join('')).join('')}>>>`);
+ const at=len;put(`xref\n0 ${M+1}\n0000000000 65535 f \n`+Array.from({length:M},(_,i)=>String(off[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size ${M+1}/Root 1 0 R/Info ${M} 0 R>>\nstartxref\n${at}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'})}
 const picture=()=>svg(1960,640,`<rect width="1960" height="640" fill="#fff"/><text x="40" y="62" font-size="34" font-weight="800" fill="#17181c">Modified MA Tool</text><text x="350" y="62" font-size="28" fill="#17181c">${esc(S.name||'Unnamed method')}${S.ex?' (example)':''}</text>`+M('x="40" y="110" width="516" height="494"')+A('x="620" y="110" width="400" height="494"')+W('x="1070" y="110" width="420" height="494"')+F('x="1540" y="110" width="396" height="494"'),'width="1960" height="640"');
-(async()=>{const d={save:async({filename,data})=>{const u=URL.createObjectURL(data),l=document.createElement('a');l.href=u;l.download=filename;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};$('png').hidden=$('csv').hidden=false;const nm=()=>'Modified-MA-'+((S.name||'method').replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)||'method'),sv=async(filename,data)=>{try{await d.save({filename,data});say('Saved.')}catch{say('The file was not saved.')}};
- $('png').onclick=()=>{const im=new Image;im.onerror=()=>say('The picture could not be made.');im.onload=()=>{const c=document.createElement('canvas');c.width=3920;c.height=1280;c.getContext('2d').drawImage(im,0,0,3920,1280);c.toBlob(b=>sv(nm()+'.png',b),'image/png')};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(picture())};
+(async()=>{const d={save:async({filename,data})=>{const u=URL.createObjectURL(data),l=document.createElement('a');l.href=u;l.download=filename;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};$('png').hidden=$('csv').hidden=$('pdf').hidden=false;const nm=()=>'Modified-MA-'+((S.name||'method').replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)||'method'),sv=async(filename,data)=>{try{await d.save({filename,data});say('Saved.')}catch{say('The file was not saved.')}};
+ const draw=(type,go)=>{const im=new Image;im.onerror=()=>say('The picture could not be made.');im.onload=()=>{const c=document.createElement('canvas');c.width=3920;c.height=1280;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,3920,1280);g.drawImage(im,0,0,3920,1280);c.toBlob(go,type,.92)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(picture())};
+ $('png').onclick=()=>draw('image/png',b=>sv(nm()+'.png',b));
+ $('pdf').onclick=()=>draw('image/jpeg',async b=>sv(nm()+'-report.pdf',report(new Uint8Array(await b.arrayBuffer()),3920,1280)));
  $('csv').onclick=()=>{const c=s=>'"'+(typeof s==='number'?s:String(s).replace(/^[=+\-@]/,"'$&")).toString().replace(/"/g,'""')+'"';sv(nm()+'.csv',new Blob(['\ufeff'+[['Method',S.name],['Whiteness',f1(white())],...K.map(k=>[T[k].n,f1(score(k))]),[],['Tool','Question','Answer','Points','Note'],...rows()].map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}))}})();
 const ok=s=>s&&s.a&&typeof s.a==='object'&&Object.entries(s.a).every(([q,i])=>Q[q]&&Number.isInteger(i)&&i>=0&&i<Q[q][1].length);
 function start(d){if(!ok(d?.S)){try{d=JSON.parse(localStorage.getItem('ma3'))}catch{d=null}}S=ok(d?.S)?{...blank(),...d.S,mode:d.S.mode===5?5:3}:sample();saved=Array.isArray(d?.saved)?d.saved.filter(r=>ok(r.st)&&Array.isArray(r.s)):[];cur=T[d?.cur]?d.cur:'g';fill()}
