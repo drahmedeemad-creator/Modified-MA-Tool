@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Modified MA Tool</title>
-<meta name="claude:search" content="Modified MA Tool, a multi-color assessment page for analytical chemistry methods. One questionnaire gives AGSA green, BAGI blue, RAPI red, VIGI violet and IMOGI orange scores drawn as a letter M, a whiteness score drawn as a letter A, a SAMI sustainability wheel and a CaFRI carbon footprint. Saves several methods and compares them side by side.">
+<meta name="description" content="Modified MA Tool, a multi-color assessment page for analytical chemistry methods. One questionnaire gives AGSA green, BAGI blue, RAPI red, VIGI violet and IMOGI orange scores drawn as a letter M, a whiteness score drawn as a letter A, a SAMI sustainability wheel and a CaFRI carbon footprint. Saves several methods and compares them side by side.">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17181c);--ink:light-dark(#17181c,#f1f1f3);--soft:light-dark(#5a5c66,#b1b3bd);--line:light-dark(#d5d6db,#3b3d46);--top:#17181c}
@@ -280,7 +280,7 @@ const ok=s=>s&&s.a&&typeof s.a==='object'&&Object.entries(s.a).every(([q,i])=>Q[
 const clean=s=>{const o={...blank(),name:String(s.name??'').slice(0,60),a:{...s.a},mode:s.mode===5?5:3,ex:!!s.ex},num=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;['kw','mn','ef'].forEach(k=>o[k]=String(s[k]??''));
  Object.keys(LIM).forEach(q=>{if(num(s.lv?.[q],0,9))o.lv[q]=s.lv[q]});Object.keys(NAG).forEach(q=>{if(s.na?.[q])o.na[q]=1});for(let k=1;k<=17;k++)if(num(s.w?.[k],1,4))o.w[k]=s.w[k];return o};
 function start(d){if(!ok(d?.S)){try{d=JSON.parse(localStorage.getItem('ma3'))}catch{d=null}}S=ok(d?.S)?clean(d.S):sample();saved=Array.isArray(d?.saved)?d.saved.filter(r=>r&&ok(r.st)&&Array.isArray(r.s)&&r.s.length===cols.length&&r.s.every(v=>v===null||typeof v==='number')).map(r=>({...r,name:String(r.name),mode:r.mode===5?5:3,st:clean(r.st)})):[];cur=T[d?.cur]?d.cur:'g';fill()}
-start();const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,saved,cur}));hot?.ready?.(d=>{if(ok(d?.S))start(d)});
+start();
 window.__ma={T,Q,score,white,goals,set:(a,x)=>{S={...blank(),...x,a};fill()},tab:go,opts,picture,all};
 }
 </script></body></html>
