@@ -18,7 +18,7 @@ It draws a letter M for the five colors, a letter A for whiteness, a SAMI wheel 
 
 - Main: https://drahmedeemad-creator.github.io/Modified-MA-Tool/
 - Mirror: https://modified-ma-tool.pages.dev/
-- Archive: https://doi.org/10.5281/zenodo.25504942
+- Archive: https://doi.org/10.5281/zenodo.25504941
 
 ## Use offline
 
