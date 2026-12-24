@@ -22,11 +22,11 @@ It draws a letter M for the five colors, a letter A for whiteness, a SAMI wheel 
 
 ## Use offline
 
-Open `index.html` in any modern browser. It is a single file with no server and no outside library. Answers are saved only in the user's browser.
+Open `index.html` in any modern browser. It is a single file with no server and no outside script library; the font is loaded from Google Fonts when online, and a system font is used offline. Answers are saved only in the user's browser.
 
 ## Case-study data
 
-`Case_study_answer_files.zip` holds the answer files (CSV exports of the tool) of the two independent raters for the ten case-study methods of the accompanying manuscript.
+`Case_study_answer_files.zip`, in the Zenodo archive, holds the answer files (CSV exports of the tool) of the two independent raters for the ten case-study methods of the accompanying manuscript.
 
 ## Authors
 
